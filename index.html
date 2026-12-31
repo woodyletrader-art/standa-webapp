@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STANDA BOT</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:18px;
+ background:#07111f;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ display:flex;justify-content:space-between;
+ align-items:center;margin-bottom:30px;
+}
+button{cursor:pointer;border:0}
+.menu{
+ background:#14243a;color:white;
+ padding:12px;border-radius:10px;font-size:18px;
+}
+.balance{
+ background:#14243a;padding:12px;
+ border-radius:12px;color:#42e8bd;font-weight:bold;
+}
+h1{text-align:center;color:#42e8bd}
+.subtitle{text-align:center;color:#9aabc0}
+.plans{display:flex;flex-direction:column;gap:18px}
+.card{
+ background:#14243a;border:1px solid #29425d;
+ border-radius:18px;overflow:hidden;
+}
+.picture{
+ height:135px;display:flex;
+ justify-content:center;align-items:center;
+ font-size:65px;
+}
+.blue{background:linear-gradient(135deg,#075985,#172554)}
+.purple{background:linear-gradient(135deg,#6b21a8,#312e81)}
+.gold{background:linear-gradient(135deg,#a16207,#422006)}
+.info{padding:17px}
+.info h2{margin:0 0 8px}
+.info p{color:#aebed0}
+.action{
+ width:100%;padding:13px;
+ background:#42e8bd;color:#07111f;
+ font-weight:bold;border-radius:10px;
+}
+#message{
+ margin-top:20px;text-align:center;color:#42e8bd;
+}
+#drawer{
+ display:none;background:#14243a;
+ padding:15px;border-radius:12px;margin-bottom:20px;
+}
+#drawer button{
+ display:block;width:100%;padding:12px;
+ margin:5px 0;background:#203650;
+ color:white;border-radius:8px;text-align:left;
+}
+</style>
+</head>
+<body>
+
+<header>
+<button class="menu" onclick="toggleMenu()">☰ MENI</button>
+<div class="balance">💰 <span id="points">0</span> Pwen</div>
+</header>
+
+<div id="drawer">
+<button onclick="showMessage('Akèy STANDA BOT')">🏠 Akèy</button>
+<button onclick="showMessage('Pwofil itilizatè')">👤 Pwofil</button>
+<button onclick="showMessage('Kontakte sipò STANDA')">🛟 Sipò</button>
+</div>
+
+<h1>🤖 STANDA BOT</h1>
+<p class="subtitle">CHWAZI PLAN OU</p>
+
+<div class="plans">
+
+<div class="card">
+<div class="picture blue">🚀</div>
+<div class="info">
+<h2>PLAN BAZIK</h2>
+<p>Aksè debaz ak sèvis STANDA BOT.</p>
+<button class="action" onclick="choosePlan('BAZIK')">CHWAZI PLAN</button>
+</div>
+</div>
+
+<div class="card">
+<div class="picture purple">📊</div>
+<div class="info">
+<h2>PLAN MWAYEN</h2>
+<p>Plis sèvis ak plis aksè nan analiz mache.</p>
+<button class="action" onclick="choosePlan('MWAYEN')">CHWAZI PLAN</button>
+</div>
+</div>
+
+<div class="card">
+<div class="picture gold">👑</div>
+<div class="info">
+<h2>PLAN STANDA</h2>
+<p>Aksè ak tout sèvis plan STANDA yo.</p>
+<button class="action" onclick="choosePlan('STANDA')">CHWAZI PLAN</button>
+</div>
+</div>
+
+</div>
+
+<div id="message"></div>
+
+<script>
+const tg = window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+
+function toggleMenu(){
+ const d=document.getElementById("drawer");
+ d.style.display=d.style.display==="block"?"none":"block";
+}
+
+function showMessage(text){
+ document.getElementById("message").innerText=text;
+}
+
+function choosePlan(plan){
+ showMessage("Ou chwazi PLAN "+plan+". Detay ak debloke plan an ap vini.");
+}
+</script>
+
+</body>
+</html>
+
