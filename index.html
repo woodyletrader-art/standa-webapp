@@ -1,151 +1,136 @@
+
 <!DOCTYPE html>
 <html lang="ht">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080b18">
-<title>STANDA PREMIUM</title>
+<title>STANDA BOT</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#080b18;color:#fff;min-height:100vh;padding-bottom:90px}
-header{padding:22px 18px;display:flex;align-items:center;justify-content:space-between;background:#10152a;border-bottom:1px solid #292d45}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#f5c75e,#9c63ff);display:grid;place-items:center;font-size:27px}
-.brand h1{font-size:21px;letter-spacing:2px}
-.brand p{font-size:10px;color:#b8a2ff;letter-spacing:3px;margin-top:4px}
-.menu{font-size:25px;color:#e8c46b}
-main{max-width:650px;margin:auto;padding:20px 16px}
-.welcome{padding:24px 20px;border-radius:22px;background:linear-gradient(120deg,#20234a,#17152e 65%,#382653);border:1px solid #55427c;margin-bottom:22px}
-.welcome small{color:#d8b967;letter-spacing:2px;font-weight:bold}
-.welcome h2{font-size:26px;margin:12px 0 8px}
-.welcome p{color:#c0c2d5;font-size:14px;line-height:1.6}
-.balance{margin-top:20px;background:#0c1022;border:1px solid #4a4269;padding:15px;border-radius:15px;display:flex;justify-content:space-between;align-items:center}
-.balance span{color:#b8b9ce;font-size:13px}
-.balance strong{color:#f3cb68;font-size:22px}
-.section-title{display:flex;justify-content:space-between;align-items:center;margin:25px 0 15px}
-.section-title h2{font-size:20px}
-.section-title span{font-size:11px;color:#bba0ff}
-.plan{position:relative;padding:21px;margin-bottom:16px;border-radius:20px;background:linear-gradient(145deg,#171d35,#111528);border:1px solid #343957;overflow:hidden}
-.plan.featured{border:1px solid #c49a4c;background:linear-gradient(145deg,#302545,#17172d)}
-.plan-icon{font-size:29px;margin-bottom:12px}
-.plan h3{font-size:19px;letter-spacing:1px}
-.plan .description{color:#aaaec4;font-size:13px;margin:8px 0 16px}
-.plan ul{list-style:none;display:grid;gap:10px;margin-bottom:20px}
-.plan li{font-size:13px;color:#d8d9e5}
-.plan li::before{content:"✓";color:#e8bd5c;font-weight:bold;margin-right:9px}
-.choose{width:100%;border:0;border-radius:12px;padding:14px;background:linear-gradient(90deg,#d9ad50,#f1d17c);color:#171321;font-weight:bold;font-size:14px}
-.featured .choose{background:linear-gradient(90deg,#a77aff,#d3a7ff);color:#160f25}
-.tag{position:absolute;right:14px;top:15px;background:#d9ad50;color:#171321;padding:6px 9px;border-radius:20px;font-size:9px;font-weight:bold}
-.info{margin-top:23px;padding:18px;border-radius:17px;background:#11172b;border:1px solid #292f4b}
-.info h3{font-size:16px;margin-bottom:8px;color:#eac66f}
-.info p{font-size:13px;line-height:1.6;color:#aeb3c9}
-nav{position:fixed;bottom:0;left:0;right:0;background:#10152a;border-top:1px solid #303550;display:flex;justify-content:space-around;padding:13px 5px calc(13px + env(safe-area-inset-bottom));z-index:5}
-nav button{background:none;border:0;color:#a9aec4;font-size:11px;display:grid;gap:5px;justify-items:center}
-nav button b{font-size:20px}
-nav button.active{color:#edc76b}
-#notice{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#272d48;border:1px solid #b99a58;padding:13px 18px;border-radius:12px;font-size:13px;display:none;z-index:10;width:max-content;max-width:90%}
-footer{text-align:center;color:#656d87;font-size:11px;padding:25px}
+*{box-sizing:border-box}
+body{
+ margin:0;padding:18px;
+ background:#07111f;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ display:flex;justify-content:space-between;
+ align-items:center;margin-bottom:30px;
+}
+button{cursor:pointer;border:0}
+.menu{
+ background:#14243a;color:white;
+ padding:12px;border-radius:10px;font-size:18px;
+}
+.balance{
+ background:#14243a;padding:12px;
+ border-radius:12px;color:#42e8bd;font-weight:bold;
+}
+h1{text-align:center;color:#42e8bd}
+.subtitle{text-align:center;color:#9aabc0}
+.plans{display:flex;flex-direction:column;gap:18px}
+.card{
+ background:#14243a;border:1px solid #29425d;
+ border-radius:18px;overflow:hidden;
+}
+.picture{
+ height:135px;display:flex;
+ justify-content:center;align-items:center;
+ font-size:65px;
+}
+.blue{background:linear-gradient(135deg,#075985,#172554)}
+.purple{background:linear-gradient(135deg,#6b21a8,#312e81)}
+.gold{background:linear-gradient(135deg,#a16207,#422006)}
+.info{padding:17px}
+.info h2{margin:0 0 8px}
+.info p{color:#aebed0}
+.action{
+ width:100%;padding:13px;
+ background:#42e8bd;color:#07111f;
+ font-weight:bold;border-radius:10px;
+}
+#message{
+ margin-top:20px;text-align:center;color:#42e8bd;
+}
+#drawer{
+ display:none;background:#14243a;
+ padding:15px;border-radius:12px;margin-bottom:20px;
+}
+#drawer button{
+ display:block;width:100%;padding:12px;
+ margin:5px 0;background:#203650;
+ color:white;border-radius:8px;text-align:left;
+}
 </style>
 </head>
 <body>
+
 <header>
-<div class="brand">
-<div class="logo">🤖</div>
-<div><h1>STANDA</h1><p>PREMIUM AI</p></div>
-</div>
-<div class="menu">☰</div>
+<button class="menu" onclick="toggleMenu()">☰ MENI</button>
+<div class="balance">💰 <span id="points">0</span> Pwen</div>
 </header>
 
-<main>
-<section class="welcome">
-<small>✦ BYENVINI NAN STANDA</small>
-<h2>Trading pi entèlijan.</h2>
-<p>Analiz mache, siyal ak zouti pou ede w pran desizyon ki pi byen enfòme.</p>
-<div class="balance">
-<span>💎 BALANS PWEN OU</span>
-<strong>0 PTS</strong>
-</div>
-</section>
-
-<div class="section-title">
-<h2>Chwazi plan ou</h2>
-<span>STANDA MEMBERSHIP</span>
+<div id="drawer">
+<button onclick="showMessage('Akèy STANDA BOT')">🏠 Akèy</button>
+<button onclick="showMessage('Pwofil itilizatè')">👤 Pwofil</button>
+<button onclick="showMessage('Kontakte sipò STANDA')">🛟 Sipò</button>
 </div>
 
-<section class="plan">
-<div class="plan-icon">🚀</div>
-<h3>PLAN BAZIK</h3>
-<p class="description">Kòmanse dekouvri zouti STANDA yo.</p>
-<ul>
-<li>Aksè nan sèvis debaz yo</li>
-<li>Enfòmasyon sou mache</li>
-<li>Entèfas fasil pou itilize</li>
-</ul>
-<button class="choose" onclick="choosePlan('BAZIK')">CHWAZI PLAN AN</button>
-</section>
+<h1>🤖 STANDA BOT</h1>
+<p class="subtitle">CHWAZI PLAN OU</p>
 
-<section class="plan">
-<div class="plan-icon">📊</div>
-<h3>PLAN MWAYEN</h3>
-<p class="description">Plis zouti pou amelyore analiz ou.</p>
-<ul>
-<li>Tout avantaj plan Bazik</li>
-<li>Zouti analiz avanse</li>
-<li>Market scanner</li>
-</ul>
-<button class="choose" onclick="choosePlan('MWAYEN')">CHWAZI PLAN AN</button>
-</section>
+<div class="plans">
 
-<section class="plan featured">
-<span class="tag">PLAN PREMIUM</span>
-<div class="plan-icon">👑</div>
-<h3>PLAN STANDA</h3>
-<p class="description">Eksperyans STANDA ki pi konplè.</p>
-<ul>
-<li>Tout avantaj lòt plan yo</li>
-<li>Zouti trading avanse</li>
-<li>Fonksyonalite premium</li>
-<li>Priyorite pou sipò</li>
-</ul>
-<button class="choose" onclick="choosePlan('STANDA')">CHWAZI PLAN AN</button>
-</section>
+<div class="card">
+<div class="picture blue">🚀</div>
+<div class="info">
+<h2>PLAN BAZIK</h2>
+<p>Aksè debaz ak sèvis STANDA BOT.</p>
+<button class="action" onclick="choosePlan('BAZIK')">CHWAZI PLAN</button>
+</div>
+</div>
 
-<section class="info">
-<h3>⚠️ Avi sou trading</h3>
-<p>Trading gen risk. STANDA pa garanti pwofi. Toujou analize risk yo epi pa envesti lajan ou pa kapab pèdi.</p>
-</section>
-<footer>© 2026 STANDA PREMIUM · Tout dwa rezève</footer>
-</main>
+<div class="card">
+<div class="picture purple">📊</div>
+<div class="info">
+<h2>PLAN MWAYEN</h2>
+<p>Plis sèvis ak plis aksè nan analiz mache.</p>
+<button class="action" onclick="choosePlan('MWAYEN')">CHWAZI PLAN</button>
+</div>
+</div>
 
-<nav>
-<button class="active" onclick="showMessage('Ou sou Akèy')"><b>⌂</b>Akèy</button>
-<button onclick="showMessage('Mache: ap prepare')"><b>▥</b>Mache</button>
-<button onclick="showMessage('Plan mwen: ap prepare')"><b>♛</b>Plan mwen</button>
-<button onclick="showMessage('Sipò: ap prepare')"><b>✆</b>Sipò</button>
-</nav>
+<div class="card">
+<div class="picture gold">👑</div>
+<div class="info">
+<h2>PLAN STANDA</h2>
+<p>Aksè ak tout sèvis plan STANDA yo.</p>
+<button class="action" onclick="choosePlan('STANDA')">CHWAZI PLAN</button>
+</div>
+</div>
 
-<div id="notice"></div>
+</div>
+
+<div id="message"></div>
 
 <script>
-const tg = window.Telegram && window.Telegram.WebApp;
-if(tg){tg.ready();tg.expand();}
+const tg = window.Telegram.WebApp;
+tg.ready();
+tg.expand();
 
-function showMessage(message){
-const box=document.getElementById('notice');
-box.textContent=message;
-box.style.display='block';
-setTimeout(()=>box.style.display='none',2500);
+function toggleMenu(){
+ const d=document.getElementById("drawer");
+ d.style.display=d.style.display==="block"?"none":"block";
+}
+
+function showMessage(text){
+ document.getElementById("message").innerText=text;
 }
 
 function choosePlan(plan){
-showMessage('Ou chwazi PLAN '+plan+'. Aktivasyon an poko disponib.');
+ showMessage("Ou chwazi PLAN "+plan+". Detay ak debloke plan an ap vini.");
 }
 </script>
+
 </body>
 </html>
-EOF
-cd ~/STANDA && wc -l index.html
- cd ~/STANDA && wc -l index.html
-cd ~/STANDA && wc -l index.html
-wc -l ~/STANDA/index.html
+
