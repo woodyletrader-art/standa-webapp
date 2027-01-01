@@ -119,14 +119,14 @@ def payment_proof():
 
     keyboard = {
         "inline_keyboard": [
-            [{"text": "🟡 APWOUVE BAZIK",
-              "callback_data": f"webapprove:bazik:{customer_id}"}],
-            [{"text": "🟢 APWOUVE MWAYEN",
-              "callback_data": f"webapprove:mwayen:{customer_id}"}],
-            [{"text": "🔵 APWOUVE STANDA",
-              "callback_data": f"webapprove:standa:{customer_id}"}],
-            [{"text": "❌ REFIZE",
-              "callback_data": f"webreject:{customer_id}"}]
+            [{
+                "text": f"✅ APWOUVE {plans[plan].upper()}",
+                "callback_data": f"webapprove:{plan}:{customer_id}"
+            }],
+            [{
+                "text": "❌ REFIZE",
+                "callback_data": f"webreject:{customer_id}"
+            }]
         ]
     }
 
@@ -177,7 +177,7 @@ def admin_decision():
     action = body.get("action")
     plan = body.get("plan")
 
-    if not re.fullmatch(r"ST\\d{4}", customer_id):
+    if not re.fullmatch(r"ST\d{4}", customer_id):
         return jsonify({"error": "ID kliyan an pa valab."}), 400
 
     with lock:
@@ -194,7 +194,7 @@ def admin_decision():
                 "standa": {"name": "PLAN STANDA", "price": 50, "points": None, "scans": 50}
             }
 
-            if plan not in plans or customer.get("status") != "pending":
+            if plan not in plans or customer.get("status") != "pending" or customer.get("plan") != plans[plan]:
                 return jsonify({"error": "Apwobasyon sa a pa valab."}), 400
 
             info = plans[plan]
