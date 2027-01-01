@@ -1,3 +1,9 @@
 .env
 __pycache__/
 *.pyc
+website_customers.json
+
+# Done prive ak fichye backup
+subscriptions.json
+*.backup*
+index_backup.html
