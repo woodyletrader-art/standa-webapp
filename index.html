@@ -101,6 +101,12 @@ h1{text-align:center;color:#42e8bd;font-size:25px}
 <button onclick="showMessage('Pwofil itilizatè')">👤 Pwofil</button>
 <button onclick="document.getElementById('paymentProof').click()">📤 PRÈV PEMAN</button>
 <input type="file" id="paymentProof" accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf" onchange="handleProofSelected(this)" hidden>
+<div style="background:#203650;padding:12px;border-radius:10px;margin-top:12px">
+<h3>🔎 VERIFYE ABÒNMAN</h3>
+<input id="statusId" placeholder="Antre ID ou, egzanp ST4821" style="width:100%;padding:12px;border-radius:8px;margin-bottom:10px">
+<button onclick="checkStatus()">VERIFYE ESTATI MWEN</button>
+<div id="statusResult" style="margin-top:12px"></div>
+</div>
 <button onclick="showMessage('Kontakte sipò STANDA')">🛟 Sipò</button>
 </div>
 
@@ -155,16 +161,14 @@ h1{text-align:center;color:#42e8bd;font-size:25px}
   <p>💳 MonCash | NatCash | USDT TRC20 | USDT BEP20</p>
   <p>Kont peman yo dwe verifye ak administratè a anvan ou voye lajan.</p>
   <button onclick="document.getElementById('paymentProof').click()">📎 CHWAZI PRÈV PEMAN</button>
-  <button onclick="uploadProof()">📤 VOYE PRÈV PEMAN</button>
+<p id="proofFileName" style="font-size:13px;color:#42e8bd"></p>
+<div id="proofActions" style="display:none;margin-top:10px;gap:10px">
+<button onclick="uploadProof()" style="background:#42e8bd;color:#07111f;padding:12px;border-radius:8px;flex:1">📤 ANVWAYE</button>
+<button onclick="changeProof()" style="background:#facc15;color:#07111f;padding:12px;border-radius:8px;flex:1">🔄 CHANJE</button>
+</div>
 </div>
 
-<div style="background:#14243a;padding:18px;margin:18px 0;border-radius:12px;color:white">
-  <h2>🔎 VERIFYE ABÒNMAN</h2>
-  <input id="statusId" placeholder="Antre ID ou, egzanp ST4821"
-    style="width:100%;padding:12px;border-radius:8px;margin-bottom:10px">
-  <button onclick="checkStatus()">VERIFYE ESTATI MWEN</button>
-  <div id="statusResult" style="margin-top:12px"></div>
-</div>
+
 
 <div id="message"></div>
 
@@ -231,9 +235,26 @@ async function choosePlan(plan) {
 
 function handleProofSelected(input) {
   selectedProof = input.files[0] || null;
+  const actions = document.getElementById("proofActions");
+  const name = document.getElementById("proofFileName");
+
   if (selectedProof) {
-    showMessage("Prèv chwazi: " + selectedProof.name);
+    name.innerText = "Fichye chwazi: " + selectedProof.name;
+    actions.style.display = "flex";
+    showMessage("Prèv la pare. Ou ka anvwaye li oswa chanje li.");
+  } else {
+    name.innerText = "";
+    actions.style.display = "none";
   }
+}
+
+function changeProof() {
+  const input = document.getElementById("paymentProof");
+  input.value = "";
+  selectedProof = null;
+  document.getElementById("proofActions").style.display = "none";
+  document.getElementById("proofFileName").innerText = "";
+  input.click();
 }
 
 async function uploadProof() {
