@@ -369,7 +369,7 @@ function showMessage(text) {
 }
 
 function showCustomer(id) {
-  showMessage("ID kliyan ou: " + id);
+  // ID kliyan an disponib nan meni an.
 }
 
 async function registerCustomer() {
@@ -399,7 +399,7 @@ async function choosePlan(plan) {
   try {
     const id = await registerCustomer();
     showCustomer(id);
-    showMessage("Enskripsyon reyisi! Sove ID ou: " + id);
+    showMessage("Enskripsyon reyisi! Ou ka jwenn ID ou nan meni an.");
   } catch (error) {
     showMessage("Erè: " + error.message);
   }
