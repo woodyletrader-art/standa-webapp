@@ -100,7 +100,7 @@ h1{text-align:center;color:#42e8bd;font-size:25px}
 <button onclick="showMessage('Akèy STANDA BOT')">🏠 Akèy</button>
 <button onclick="showMessage('Pwofil itilizatè')">👤 Pwofil</button>
 <button onclick="document.getElementById('paymentProof').click()">📤 PRÈV PEMAN</button>
-<input type="file" id="paymentProof" onchange="if(this.files[0])showMessage('Prèv chwazi: '+this.files[0].name)" accept="image/*,.pdf" hidden>
+<input type="file" id="paymentProof" accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf" onchange="handleProofSelected(this)" hidden>
 <button onclick="showMessage('Kontakte sipò STANDA')">🛟 Sipò</button>
 </div>
 
@@ -147,25 +147,164 @@ h1{text-align:center;color:#42e8bd;font-size:25px}
 
 </div>
 
+
+<div id="customerPanel" style="display:none;background:#14243a;padding:18px;margin:18px 0;border-radius:12px;color:white">
+  <h2>📋 ENFÒMASYON KLIYAN</h2>
+  <p>ID KLIYAN OU: <strong id="customerId"></strong></p>
+  <p id="selectedPlan"></p>
+  <p>💳 MonCash | NatCash | USDT TRC20 | USDT BEP20</p>
+  <p>Kont peman yo dwe verifye ak administratè a anvan ou voye lajan.</p>
+  <button onclick="document.getElementById('paymentProof').click()">📎 CHWAZI PRÈV PEMAN</button>
+  <button onclick="uploadProof()">📤 VOYE PRÈV PEMAN</button>
+</div>
+
+<div style="background:#14243a;padding:18px;margin:18px 0;border-radius:12px;color:white">
+  <h2>🔎 VERIFYE ABÒNMAN</h2>
+  <input id="statusId" placeholder="Antre ID ou, egzanp ST4821"
+    style="width:100%;padding:12px;border-radius:8px;margin-bottom:10px">
+  <button onclick="checkStatus()">VERIFYE ESTATI MWEN</button>
+  <div id="statusResult" style="margin-top:12px"></div>
+</div>
+
 <div id="message"></div>
 
 <script>
-const tg = window.Telegram.WebApp;
-tg.ready();
-tg.expand();
-
-function toggleMenu(){
- const d=document.getElementById("drawer");
- d.style.display=d.style.display==="block"?"none":"block";
+const API_URL = "https://standa-api-lt77.onrender.com";
+const tg = window.Telegram?.WebApp;
+if (tg) {
+  tg.ready();
+  tg.expand();
 }
 
-function showMessage(text){
- document.getElementById("message").innerText=text;
+let selectedPlan = localStorage.getItem("standa_plan") || "";
+let selectedProof = null;
+
+function toggleMenu() {
+  const d = document.getElementById("drawer");
+  d.style.display = d.style.display === "block" ? "none" : "block";
 }
 
-function choosePlan(plan){
- showMessage("Ou chwazi PLAN "+plan+". Detay ak debloke plan an ap vini.");
+function showMessage(text) {
+  document.getElementById("message").innerText = text;
 }
+
+function showCustomer(id) {
+  document.getElementById("customerPanel").style.display = "block";
+  document.getElementById("customerId").innerText = id;
+  document.getElementById("statusId").value = id;
+  document.getElementById("selectedPlan").innerText =
+    "Plan chwazi: " + (selectedPlan || "Pa chwazi");
+}
+
+async function registerCustomer() {
+  let id = localStorage.getItem("standa_customer_id");
+  if (id) return id;
+
+  const response = await fetch(API_URL + "/api/register", {
+    method: "POST"
+  });
+  const result = await response.json();
+
+  if (!response.ok || !result.success) {
+    throw new Error(result.error || "Enskripsyon an echwe.");
+  }
+
+  id = result.customer_id;
+  localStorage.setItem("standa_customer_id", id);
+  return id;
+}
+
+async function choosePlan(plan) {
+  selectedPlan = plan.toLowerCase();
+  localStorage.setItem("standa_plan", selectedPlan);
+
+  showMessage("Tanpri tann, n ap prepare ID kliyan ou...");
+
+  try {
+    const id = await registerCustomer();
+    showCustomer(id);
+    showMessage("Enskripsyon reyisi! Sove ID ou: " + id);
+  } catch (error) {
+    showMessage("Erè: " + error.message);
+  }
+}
+
+function handleProofSelected(input) {
+  selectedProof = input.files[0] || null;
+  if (selectedProof) {
+    showMessage("Prèv chwazi: " + selectedProof.name);
+  }
+}
+
+async function uploadProof() {
+  const id = localStorage.getItem("standa_customer_id");
+
+  if (!id || !selectedPlan) {
+    showMessage("Tanpri chwazi yon plan an premye.");
+    return;
+  }
+
+  if (!selectedProof) {
+    showMessage("Tanpri chwazi fichye prèv peman an.");
+    return;
+  }
+
+  const form = new FormData();
+  form.append("customer_id", id);
+  form.append("plan", selectedPlan);
+  form.append("proof", selectedProof);
+
+  showMessage("Ap voye prèv peman an...");
+
+  try {
+    const response = await fetch(API_URL + "/api/payment-proof", {
+      method: "POST",
+      body: form
+    });
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "Voye prèv la echwe.");
+    }
+
+    showMessage("Prèv la voye avèk siksè! Administratè a ap verifye li. ID ou: " + id);
+  } catch (error) {
+    showMessage("Erè: " + error.message);
+  }
+}
+
+async function checkStatus() {
+  const id = document.getElementById("statusId").value.trim().toUpperCase();
+  const resultBox = document.getElementById("statusResult");
+
+  if (!id) {
+    resultBox.innerText = "Antre ID kliyan ou.";
+    return;
+  }
+
+  resultBox.innerText = "Ap verifye...";
+  try {
+    const response = await fetch(API_URL + "/api/status/" + encodeURIComponent(id));
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Verifikasyon echwe.");
+    }
+
+    resultBox.innerText = [
+      "ID: " + data.customer_id,
+      "Plan: " + (data.plan || "Pa chwazi"),
+      "Estati: " + (data.status || "Pa konnen"),
+      "Plan aktif: " + (data.active ? "Wi" : "Non"),
+      "Ekspirasyon: " + (data.expiry_date || "Poko disponib")
+    ].join("\n");
+  } catch (error) {
+    resultBox.innerText = "Erè: " + error.message;
+  }
+}
+
+const savedId = localStorage.getItem("standa_customer_id");
+if (savedId) showCustomer(savedId);
 </script>
 
 </body>
