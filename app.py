@@ -50,7 +50,7 @@ def register():
         data = read_db()
 
         for _ in range(10000):
-            customer_id = "ST" + str(random.randint(0, 9999)).zfill(4)
+            customer_id = "ST" + str(random.randint(0, 99999)).zfill(5) + random.choice("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
             if customer_id not in data:
                 break
         else:
@@ -83,7 +83,7 @@ def payment_proof():
         "standa": "PLAN STANDA"
     }
 
-    if not re.fullmatch(r"ST\d{4}", customer_id):
+    if not re.fullmatch(r"(?:ST\d{4}|ST\d{5}[A-Z])", customer_id):
         return jsonify({"error": "ID kliyan an pa valab."}), 400
 
     if plan not in plans:
@@ -177,7 +177,7 @@ def admin_decision():
     action = body.get("action")
     plan = body.get("plan")
 
-    if not re.fullmatch(r"ST\d{4}", customer_id):
+    if not re.fullmatch(r"(?:ST\d{4}|ST\d{5}[A-Z])", customer_id):
         return jsonify({"error": "ID kliyan an pa valab."}), 400
 
     with lock:
@@ -227,7 +227,7 @@ def admin_decision():
 def customer_status(customer_id):
     customer_id = customer_id.upper().strip()
 
-    if not re.fullmatch(r"ST\d{4}", customer_id):
+    if not re.fullmatch(r"(?:ST\d{4}|ST\d{5}[A-Z])", customer_id):
         return jsonify({"error": "ID pa valab."}), 400
 
     data = read_db()
