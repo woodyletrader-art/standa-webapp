@@ -74,6 +74,7 @@ h1{text-align:center;color:#42e8bd;font-size:25px}
  font-size:clamp(9px,2.5vw,11px);
  font-weight:bold;border-radius:7px;
 }
+#modalStyles{}
 #message{
  margin-top:20px;text-align:center;color:#42e8bd;
  font-size:13px;
@@ -86,6 +87,32 @@ h1{text-align:center;color:#42e8bd;font-size:25px}
  display:block;width:100%;padding:12px;
  margin:5px 0;background:#203650;
  color:white;border-radius:8px;text-align:left;
+}
+
+.plan-actions{
+ display:flex;gap:5px;padding:0 5px 8px;
+}
+.plan-actions .action{flex:1;min-width:0}
+.modal{
+ display:none;position:fixed;inset:0;z-index:1000;
+ background:rgba(0,0,0,.82);padding:18px;
+ align-items:center;justify-content:center;
+}
+.modal-box{
+ width:100%;max-width:390px;background:#14243a;
+ border:1px solid #29425d;border-radius:14px;
+ padding:18px;text-align:center;
+}
+.modal-box h2{color:#42e8bd;font-size:20px}
+.modal-box p{color:#d4deea;line-height:1.6;font-size:14px}
+.modal-actions{display:flex;gap:7px;justify-content:center}
+.modal-actions button{
+ flex:1;padding:12px 5px;border-radius:8px;
+ background:#203650;color:white;font-weight:bold;
+}
+.modal-box .close-modal{
+ margin-top:15px;background:#526174;color:white;
+ padding:10px 18px;border-radius:8px;
 }
 </style>
 </head>
@@ -123,7 +150,10 @@ h1{text-align:center;color:#42e8bd;font-size:25px}
 <h2>PLAN BAZIK</h2>
 <div class="price">$10</div>
 <p>Aksè debaz ak sèvis STANDA BOT.</p>
-<button class="action" onclick="choosePlan('BAZIK')">CHWAZI</button>
+<div class="plan-actions">
+<button class="action" onclick="showPlanDetails('BAZIK')">DETAY</button>
+<button class="action" onclick="openBuyModal('BAZIK')">ACHTE</button>
+</div>
 </div>
 </div>
 
@@ -135,7 +165,10 @@ h1{text-align:center;color:#42e8bd;font-size:25px}
 <h2>PLAN MWAYEN</h2>
 <div class="price">$25</div>
 <p>Plis sèvis ak plis aksè nan analiz mache.</p>
-<button class="action" onclick="choosePlan('MWAYEN')">CHWAZI</button>
+<div class="plan-actions">
+<button class="action" onclick="showPlanDetails('MWAYEN')">DETAY</button>
+<button class="action" onclick="openBuyModal('MWAYEN')">ACHTE</button>
+</div>
 </div>
 </div>
 
@@ -147,7 +180,10 @@ h1{text-align:center;color:#42e8bd;font-size:25px}
 <h2>PLAN STANDA</h2>
 <div class="price">$50</div>
 <p>Aksè ak tout sèvis plan STANDA yo.</p>
-<button class="action" onclick="choosePlan('STANDA')">CHWAZI</button>
+<div class="plan-actions">
+<button class="action" onclick="showPlanDetails('STANDA')">DETAY</button>
+<button class="action" onclick="openBuyModal('STANDA')">ACHTE</button>
+</div>
 </div>
 </div>
 
@@ -170,6 +206,29 @@ h1{text-align:center;color:#42e8bd;font-size:25px}
 
 
 
+
+<div id="planModal" class="modal" onclick="if(event.target===this)closeModal('planModal')">
+ <div class="modal-box">
+  <h2 id="planModalTitle">DETAY PLAN</h2>
+  <div id="planModalContent"></div>
+  <button class="close-modal" onclick="closeModal('planModal')">FÈMEN</button>
+ </div>
+</div>
+
+<div id="buyModal" class="modal" onclick="if(event.target===this)closeModal('buyModal')">
+ <div class="modal-box">
+  <h2>CHWAZI MWAYEN PÈMAN</h2>
+  <p id="buyPlanName"></p>
+  <div class="modal-actions">
+   <button onclick="selectPayment('MONCASH')">MONCASH</button>
+   <button onclick="selectPayment('NATCASH')">NATCASH</button>
+   <button onclick="selectPayment('USDT')">USDT</button>
+  </div>
+  <div id="paymentInfo"></div>
+  <button class="close-modal" onclick="closeModal('buyModal')">FÈMEN</button>
+ </div>
+</div>
+
 <div id="message"></div>
 
 <script>
@@ -187,6 +246,67 @@ function toggleMenu() {
   const d = document.getElementById("drawer");
   d.style.display = d.style.display === "block" ? "none" : "block";
 }
+
+
+const planAdvantages = {
+ BAZIK: [
+  "250 STA chak jou pandan 15 jou",
+  "5 scan chak jou pandan 15 jou",
+  "2 trade otomatik chak jou pandan 15 jou"
+ ],
+ MWAYEN: [
+  "750 STA chak jou pandan 20 jou",
+  "15 scan chak jou pandan 20 jou",
+  "5 trade otomatik chak jou pandan 20 jou"
+ ],
+ STANDA: [
+  "1,500 STA chak jou pandan 30 jou",
+  "30 scan chak jou pandan 30 jou",
+  "15 trade otomatik chak jou pandan 30 jou"
+ ]
+};
+
+function showPlanDetails(plan) {
+ document.getElementById("planModalTitle").innerText = "DETAY PLAN " + plan;
+ document.getElementById("planModalContent").innerHTML =
+  "<p>" + planAdvantages[plan].join("<br>") + "</p>";
+ document.getElementById("planModal").style.display = "flex";
+}
+
+function openBuyModal(plan) {
+ choosePlan(plan);
+ document.getElementById("buyPlanName").innerText = "PLAN " + plan;
+ document.getElementById("paymentInfo").innerHTML =
+  "<p>Chwazi youn nan mwayen peman ki disponib yo.</p>";
+ document.getElementById("buyModal").style.display = "flex";
+}
+
+function selectPayment(method) {
+ const box = document.getElementById("paymentInfo");
+ if (method === "USDT") {
+  box.innerHTML =
+   "<p>CHWAZI REZO USDT</p>" +
+   '<div class="modal-actions">' +
+   '<button onclick="selectNetwork(\'TRC20\')">TRC20</button>' +
+   '<button onclick="selectNetwork(\'BEP20\')">BEP20</button>' +
+   '<button onclick="selectNetwork(\'ERC20\')">ERC20</button>' +
+   "</div>";
+ } else {
+  box.innerHTML = "<p>" + method +
+   "<br>Enfòmasyon peman sa a ap ajoute pita.</p>";
+ }
+}
+
+function selectNetwork(network) {
+ document.getElementById("paymentInfo").innerHTML =
+  "<p>USDT " + network +
+  "<br>Adrès peman an ap ajoute pita.</p>";
+}
+
+function closeModal(id) {
+ document.getElementById(id).style.display = "none";
+}
+
 
 function showMessage(text) {
   document.getElementById("message").innerText = text;
