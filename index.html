@@ -123,18 +123,77 @@ h1{text-align:center;color:#42e8bd;font-size:25px}
 <div class="balance">💰 <span id="points">0</span> Pwen</div>
 </header>
 
+
 <div id="drawer">
-<button onclick="showMessage('Akèy STANDA BOT')">🏠 Akèy</button>
-<button onclick="showMessage('Pwofil itilizatè')">👤 Pwofil</button>
-<button onclick="document.getElementById('paymentProof').click()">📤 PRÈV PEMAN</button>
+<button onclick="showMessage('ID KLIYAN OU: ' + (localStorage.getItem('standa_customer_id') || 'Ou poko gen ID. Chwazi yon plan dabò.'))">🆔 ID</button>
+
+<button onclick="document.getElementById('paymentProof').click()">📤 PRÈV PÈMAN</button>
 <input type="file" id="paymentProof" accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf" onchange="handleProofSelected(this)" hidden>
-<div style="background:#203650;padding:12px;border-radius:10px;margin-top:12px">
+
+<button onclick="toggleSubmenu('exchangeMenu')">💱 ECHANJ ▾</button>
+<div id="exchangeMenu" style="display:none">
+<button onclick="showMessage('Echanj USDT an MonCash')">USDT → MonCash</button>
+<button onclick="showMessage('Echanj USDT an NatCash')">USDT → NatCash</button>
+<button onclick="showMessage('Echanj MonCash an NatCash')">MonCash → NatCash</button>
+<button onclick="showMessage('Echanj MonCash an USDT')">MonCash → USDT</button>
+<button onclick="showMessage('Echanj NatCash an USDT')">NatCash → USDT</button>
+<button onclick="showMessage('Echanj NatCash an MonCash')">NatCash → MonCash</button>
+</div>
+
+<button onclick="toggleSubmenu('supportMenu')">🛟 SIPÒ ▾</button>
+<div id="supportMenu" style="display:none">
+<button onclick="showMessage('Chat sipò ap vini byento.')">Chat</button>
+<button onclick="showMessage('Mesaj sipò ap vini byento.')">Mesaj</button>
+</div>
+
+<button onclick="toggleSubmenu('groupMenu')">👥 GROUP ▾</button>
+<div id="groupMenu" style="display:none">
+<button onclick="showMessage('Lyen WhatsApp ap ajoute pita.')">WhatsApp</button>
+<button onclick="showMessage('Lyen Telegram ap ajoute pita.')">Telegram</button>
+</div>
+
+<button onclick="toggleSubmenu('platformMenu')">🌐 PLATFÒM ▾</button>
+<div id="platformMenu" style="display:none">
+<button onclick="showMessage('Lyen YouTube ap ajoute pita.')">YouTube</button>
+<button onclick="showMessage('Lyen Facebook ap ajoute pita.')">Facebook</button>
+<button onclick="showMessage('Lyen TikTok ap ajoute pita.')">TikTok</button>
+</div>
+
+<button onclick="toggleSubmenu('passwordMenu')">🔐 MODPAS ▾</button>
+<div id="passwordMenu" style="display:none">
+<button onclick="showMessage('Fonksyon chanje modpas ap vini byento.')">Chanje modpas</button>
+<button onclick="showMessage('Fonksyon modpas bliye ap vini byento.')">Modpas bliye</button>
+</div>
+
+<button onclick="toggleSubmenu('marketMenu')">📈 MACHE ▾</button>
+<div id="marketMenu" style="display:none">
+<button onclick="showMessage('Mache OTC sou Pocket Option')">OTC – Pocket Option</button>
+<button onclick="showMessage('Mache Gold sou MT5')">Gold – MT5</button>
+<button onclick="showMessage('Mache Forex sou MT5')">Forex – MT5</button>
+</div>
+
+<button onclick="toggleSubmenu('analysisMenu')">📊 SISTÈM ANALIZ ▾</button>
+<div id="analysisMenu" style="display:none">
+<button onclick="showMessage('Endikatè teknik yo ap vini byento.')">Endikatè teknik</button>
+<button onclick="showMessage('Materyèl analiz tandans ap vini byento.')">Materyèl analiz tandans</button>
+<button onclick="showMessage('Zouti backtesting ap vini byento.')">Backtesting ak lòt zouti</button>
+</div>
+
+<button onclick="toggleSubmenu('historyMenu')">📜 ISTORISITE ▾</button>
+<div id="historyMenu" style="display:none">
+<button onclick="showMessage('Istwa acha plan ap vini byento.')">Acha plan</button>
+<button onclick="showMessage('Istwa tranzaksyon ak echanj ap vini byento.')">Tranzaksyon ak echanj</button>
+<button onclick="showMessage('Istwa chanjman kont ap vini byento.')">Chanjman sou kont</button>
+</div>
+
+<button onclick="showMessage('Pa gen nouvo anons pou kounye a.')">📢 ANONS</button>
+
+<div id="statusPanel" style="background:#203650;padding:12px;border-radius:10px;margin-top:12px">
 <h3>🔎 VERIFYE ABÒNMAN</h3>
 <input id="statusId" placeholder="Antre ID ou, egzanp ST4821" style="width:100%;padding:12px;border-radius:8px;margin-bottom:10px">
 <button onclick="checkStatus()">VERIFYE ESTATI MWEN</button>
 <div id="statusResult" style="margin-top:12px"></div>
 </div>
-<button onclick="showMessage('Kontakte sipò STANDA')">🛟 Sipò</button>
 </div>
 
 <h1>🤖 STANDA BOT</h1>
@@ -246,6 +305,13 @@ function toggleMenu() {
   const d = document.getElementById("drawer");
   d.style.display = d.style.display === "block" ? "none" : "block";
 }
+
+function toggleSubmenu(id) {
+  const menu = document.getElementById(id);
+  if (!menu) return;
+  menu.style.display = menu.style.display === "none" ? "block" : "none";
+}
+
 
 
 const planAdvantages = {
