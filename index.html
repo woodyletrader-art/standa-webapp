@@ -130,6 +130,13 @@ h1{text-align:center;color:#42e8bd;font-size:25px}
 <button onclick="document.getElementById('paymentProof').click()">📤 PRÈV PÈMAN</button>
 <input type="file" id="paymentProof" accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf" onchange="handleProofSelected(this)" hidden>
 
+<p id="proofFileName" style="font-size:13px;color:#42e8bd"></p>
+<div id="proofActions" style="display:none;margin-top:10px;gap:10px">
+<button onclick="uploadProof()" style="background:#42e8bd;color:#07111f;padding:12px;border-radius:8px;flex:1">📤 ANVWAYE</button>
+<button onclick="changeProof()" style="background:#facc15;color:#07111f;padding:12px;border-radius:8px;flex:1">🔄 CHANJE</button>
+</div>
+
+
 <button onclick="toggleSubmenu('exchangeMenu')">💱 ECHANJ ▾</button>
 <div id="exchangeMenu" style="display:none">
 <button onclick="showMessage('Echanj USDT an MonCash')">USDT → MonCash</button>
@@ -244,19 +251,7 @@ h1{text-align:center;color:#42e8bd;font-size:25px}
 </div>
 
 
-<div id="customerPanel" style="display:none;background:#14243a;padding:18px;margin:18px 0;border-radius:12px;color:white">
-  <h2>📋 ENFÒMASYON KLIYAN</h2>
-  <p>ID KLIYAN OU: <strong id="customerId"></strong></p>
-  <p id="selectedPlan"></p>
-  <p>💳 MonCash | NatCash | USDT TRC20 | USDT BEP20</p>
-  <p>Kont peman yo dwe verifye ak administratè a anvan ou voye lajan.</p>
-  <button onclick="document.getElementById('paymentProof').click()">📎 CHWAZI PRÈV PEMAN</button>
-<p id="proofFileName" style="font-size:13px;color:#42e8bd"></p>
-<div id="proofActions" style="display:none;margin-top:10px;gap:10px">
-<button onclick="uploadProof()" style="background:#42e8bd;color:#07111f;padding:12px;border-radius:8px;flex:1">📤 ANVWAYE</button>
-<button onclick="changeProof()" style="background:#facc15;color:#07111f;padding:12px;border-radius:8px;flex:1">🔄 CHANJE</button>
-</div>
-</div>
+
 
 
 
@@ -374,11 +369,7 @@ function showMessage(text) {
 }
 
 function showCustomer(id) {
-  document.getElementById("customerPanel").style.display = "block";
-  document.getElementById("customerId").innerText = id;
-  document.getElementById("statusId").value = id;
-  document.getElementById("selectedPlan").innerText =
-    "Plan chwazi: " + (selectedPlan || "Pa chwazi");
+  showMessage("ID kliyan ou: " + id);
 }
 
 async function registerCustomer() {
