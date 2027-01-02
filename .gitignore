@@ -7,3 +7,7 @@ website_customers.json
 subscriptions.json
 *.backup*
 index_backup.html
+
+# Fichye tès lokal
+standa_check.js
+standa-check.js

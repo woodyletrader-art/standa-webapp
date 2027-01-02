@@ -114,9 +114,59 @@ h1{text-align:center;color:#42e8bd;font-size:25px}
  margin-top:15px;background:#526174;color:white;
  padding:10px 18px;border-radius:8px;
 }
+
+#authScreen{max-width:430px;margin:35px auto;padding:20px;text-align:center}
+.auth-card{background:#14243a;border:1px solid #29425d;border-radius:16px;padding:22px}
+.auth-card h1{color:#42e8bd;font-size:27px}
+.auth-card p{color:#aebed0;font-size:14px;line-height:1.5}
+.auth-btn{width:100%;padding:14px;margin-top:12px;border-radius:9px;background:#42e8bd;color:#07111f;font-weight:bold;font-size:15px}
+.auth-secondary{background:#203650;color:white}
+.auth-field{width:100%;padding:13px;margin:7px 0;border:1px solid #29425d;border-radius:8px;background:#07111f;color:white;font-size:15px}
+.auth-form{display:none;margin-top:18px}
+.auth-error{color:#ff8585!important;min-height:20px}
+.auth-success{color:#42e8bd!important;overflow-wrap:anywhere}
+
 </style>
 </head>
 <body>
+
+<div id="authScreen">
+  <div class="auth-card">
+    <h1>🤖 STANDA BOT</h1>
+    <p>Byenvini sou STANDA BOT.<br>Konekte oswa kreye kont ou pou kontinye.</p>
+    <button class="auth-btn" onclick="showAuthForm('loginForm')">KONEKTE</button>
+    <button class="auth-btn auth-secondary" onclick="showAuthForm('registerForm')">ENSKRI</button>
+
+    <div id="loginForm" class="auth-form">
+      <h2>KONEKTE</h2>
+      <input class="auth-field" id="loginId" placeholder="ID kliyan ou (egzanp ST12345A)" autocomplete="username">
+      <input class="auth-field" id="loginPassword" type="password" placeholder="Modpas ou" autocomplete="current-password">
+      <button class="auth-btn" onclick="loginCustomer()">KONEKTE KOUNYE A</button>
+      <button class="auth-btn auth-secondary" onclick="hideAuthForms()">RETOUNEN</button>
+      <p id="loginMessage" class="auth-error"></p>
+    </div>
+
+    <div id="registerForm" class="auth-form">
+      <h2>KREYE KONT</h2>
+      <input class="auth-field" id="registerEmail" type="email" placeholder="Adrès imèl ou" autocomplete="email">
+      <input class="auth-field" id="registerPassword" type="password" placeholder="Kreye modpas (8 karaktè minimòm)" autocomplete="new-password">
+      <input class="auth-field" id="registerInvitation" placeholder="Kòd envitasyon (opsyonèl)">
+      <button class="auth-btn" onclick="registerNewCustomer()">KREYE KONT MWEN</button>
+      <button class="auth-btn auth-secondary" onclick="hideAuthForms()">RETOUNEN</button>
+      <p id="registerMessage" class="auth-error"></p>
+      <div id="newCustomerInfo" style="display:none">
+        <p class="auth-success">KONT OU KREYE AK SIKSÈ!</p>
+        <p>MEN ID KLIYAN OU. KOPYE LI EPI KONSÈVE L:</p>
+        <h2 id="newCustomerId" class="auth-success"></h2>
+        <button class="auth-btn auth-secondary" onclick="copyNewCustomerId()">KOPYE ID MWEN</button>
+        <p id="newInvitationCode"></p>
+        <button class="auth-btn" onclick="continueToStanda()">KONTINYE</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="appScreen" style="display:none">
 
 <header>
 <button class="menu" onclick="toggleMenu()">☰ MENI</button>
@@ -194,6 +244,7 @@ h1{text-align:center;color:#42e8bd;font-size:25px}
 </div>
 
 <button onclick="showMessage('Pa gen nouvo anons pou kounye a.')">📢 ANONS</button>
+<button onclick="showInvitations()">🎁 ENVITASYON</button>
 
 
 </div>
@@ -275,10 +326,33 @@ h1{text-align:center;color:#42e8bd;font-size:25px}
   </div>
   <div id="paymentInfo"></div>
   <button class="close-modal" onclick="closeModal('buyModal')">FÈMEN</button>
- </div>
+
+
+</div>
+</div>
+
+
+<div id="invitationModal" class="modal" onclick="if(event.target===this)closeModal('invitationModal')">
+  <div class="modal-box">
+    <h2>🎁 ENVITASYON STANDA</h2>
+    <p>KÒD ENVITASYON OU</p>
+    <h3 id="invitationCode">Ap chaje...</h3>
+    <button onclick="copyInvitationCode()">📋 KOPYE KÒD LA</button>
+    <p>Moun ou envite: <strong id="invitedCount">0</strong></p>
+    <p>STA ou akimile mwa sa a: <strong id="invitationRewards">0 STA</strong></p>
+    <p>Total STA deja peye: <strong id="invitationPaid">0 STA</strong></p>
+    <hr>
+    <h3>RÈG REKONPANS YO</h3>
+    <p>🎁 Kliyan ki itilize kòd ou a resevwa 40 STA apre plan li aktive.</p>
+    <p>🤝 Ou menm, ou resevwa 30 STA pou chak kliyan envite ki aktive plan li.</p>
+    <p>Rekonpans 30 STA yo akimile pandan mwa a epi yo peye nan fen mwa a.</p>
+    <p>Chak kliyan bay rekonpans yon sèl fwa.</p>
+    <button class="close-modal" onclick="closeModal('invitationModal')">FÈMEN</button>
+  </div>
 </div>
 
 <div id="message"></div>
+</div>
 
 <script>
 const API_URL = "https://standa-api-lt77.onrender.com";
@@ -330,7 +404,11 @@ function showPlanDetails(plan) {
 }
 
 function openBuyModal(plan) {
- choosePlan(plan);
+ const id = choosePlan(plan);
+ if (!id) {
+  alert("Tanpri konekte anvan ou achte yon plan.");
+  return;
+ }
  document.getElementById("buyPlanName").innerText = "PLAN " + plan;
  document.getElementById("paymentInfo").innerHTML =
   "<p>Chwazi youn nan mwayen peman ki disponib yo.</p>";
@@ -359,6 +437,60 @@ function selectNetwork(network) {
   "<br>Adrès peman an ap ajoute pita.</p>";
 }
 
+async function showInvitations() {
+  const modal = document.getElementById("invitationModal");
+  modal.style.display = "flex";
+
+  const id = localStorage.getItem("standa_customer_id");
+  if (!id) {
+    document.getElementById("invitationCode").innerText = "Ou poko gen ID kliyan.";
+    document.getElementById("invitedCount").innerText = "0";
+    document.getElementById("invitationRewards").innerText = "0 STA";
+    document.getElementById("invitationPaid").innerText = "0 STA";
+    return;
+  }
+
+  document.getElementById("invitationCode").innerText = "Ap chaje...";
+  try {
+    const response = await fetch(
+      API_URL + "/api/invitations/" + encodeURIComponent(id)
+    );
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Chajman envitasyon echwe.");
+    }
+
+    document.getElementById("invitationCode").innerText =
+      data.invitation_code || "Pa disponib";
+    document.getElementById("invitedCount").innerText =
+      data.invited_count || 0;
+    document.getElementById("invitationRewards").innerText =
+      (data.monthly_sta_pending || 0) + " STA";
+    document.getElementById("invitationPaid").innerText =
+      (data.total_sta_paid || 0) + " STA";
+  } catch (error) {
+    document.getElementById("invitationCode").innerText = "Erè chajman";
+    showMessage("Erè envitasyon: " + error.message);
+  }
+}
+
+async function copyInvitationCode() {
+  const code = document.getElementById("invitationCode").innerText;
+  if (!code || code === "Ap chaje..." || code === "Pa disponib" ||
+      code === "Erè chajman" || code === "Ou poko gen ID kliyan.") {
+    showMessage("Pa gen kòd pou kopye.");
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(code);
+    showMessage("Kòd envitasyon an kopye.");
+  } catch (error) {
+    showMessage("Kopi otomatik pa disponib sou navigatè sa a.");
+  }
+}
+
 function closeModal(id) {
  document.getElementById(id).style.display = "none";
 }
@@ -368,41 +500,136 @@ function showMessage(text) {
   document.getElementById("message").innerText = text;
 }
 
-function showCustomer(id) {
-  // ID kliyan an disponib nan meni an.
+
+let pendingCustomerId = null;
+
+function showAuthForm(formId) {
+  document.getElementById("loginForm").style.display =
+    formId === "loginForm" ? "block" : "none";
+  document.getElementById("registerForm").style.display =
+    formId === "registerForm" ? "block" : "none";
 }
 
-async function registerCustomer() {
-  let id = localStorage.getItem("standa_customer_id");
-  if (id) return id;
+function hideAuthForms() {
+  document.getElementById("loginForm").style.display = "none";
+  document.getElementById("registerForm").style.display = "none";
+}
 
-  const response = await fetch(API_URL + "/api/register", {
-    method: "POST"
-  });
-  const result = await response.json();
+function showCustomer(id) {
+  localStorage.setItem("standa_customer_id", id);
+  document.getElementById("authScreen").style.display = "none";
+  document.getElementById("appScreen").style.display = "block";
+  showMessage("Byenveni sou STANDA BOT! ID ou: " + id);
+}
 
-  if (!response.ok || !result.success) {
-    throw new Error(result.error || "Enskripsyon an echwe.");
+async function loginCustomer() {
+  const id = document.getElementById("loginId").value.trim().toUpperCase();
+  const password = document.getElementById("loginPassword").value;
+  const message = document.getElementById("loginMessage");
+
+  if (!id || !password) {
+    message.innerText = "Tanpri antre ID ak modpas ou.";
+    return;
   }
 
-  id = result.customer_id;
-  localStorage.setItem("standa_customer_id", id);
-  return id;
+  message.innerText = "Ap verifye kont ou...";
+
+  try {
+    const response = await fetch(API_URL + "/api/login", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        customer_id: id,
+        password: password
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "Koneksyon an echwe.");
+    }
+
+    showCustomer(result.customer_id);
+  } catch (error) {
+    message.innerText = "Erè: " + error.message;
+  }
 }
 
-async function choosePlan(plan) {
+async function registerNewCustomer() {
+  const email = document.getElementById("registerEmail").value.trim();
+  const password = document.getElementById("registerPassword").value;
+  const invitation = document.getElementById("registerInvitation").value.trim();
+  const message = document.getElementById("registerMessage");
+
+  if (!email || !password) {
+    message.innerText = "Tanpri antre imèl ak modpas ou.";
+    return;
+  }
+
+  if (password.length < 8) {
+    message.innerText = "Modpas la dwe gen omwen 8 karaktè.";
+    return;
+  }
+
+  message.innerText = "Ap kreye kont ou...";
+
+  try {
+    const response = await fetch(API_URL + "/api/register", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        email: email,
+        password: password,
+        invitation_code: invitation
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "Enskripsyon an echwe.");
+    }
+
+    pendingCustomerId = result.customer_id;
+    document.getElementById("newCustomerId").innerText = pendingCustomerId;
+    document.getElementById("newInvitationCode").innerText =
+      "Kòd envitasyon pa ou: " + result.invitation_code;
+    document.getElementById("newCustomerInfo").style.display = "block";
+    message.innerText = "Konsève ID ou anvan ou kontinye.";
+  } catch (error) {
+    message.innerText = "Erè: " + error.message;
+  }
+}
+
+function copyNewCustomerId() {
+  if (!pendingCustomerId) return;
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(pendingCustomerId)
+      .then(() => showMessage("ID ou kopye!"))
+      .catch(() => showMessage("ID ou: " + pendingCustomerId));
+  } else {
+    showMessage("ID ou: " + pendingCustomerId);
+  }
+}
+
+function continueToStanda() {
+  if (!pendingCustomerId) return;
+  showCustomer(pendingCustomerId);
+  pendingCustomerId = null;
+}
+
+function choosePlan(plan) {
   selectedPlan = plan.toLowerCase();
   localStorage.setItem("standa_plan", selectedPlan);
 
-  showMessage("Tanpri tann, n ap prepare ID kliyan ou...");
-
-  try {
-    const id = await registerCustomer();
-    showCustomer(id);
-    showMessage("Enskripsyon reyisi! Ou ka jwenn ID ou nan meni an.");
-  } catch (error) {
-    showMessage("Erè: " + error.message);
+  const id = localStorage.getItem("standa_customer_id");
+  if (!id) {
+    showMessage("Tanpri konekte anvan ou achte yon plan.");
+    return null;
   }
+  return id;
 }
 
 function handleProofSelected(input) {
@@ -496,8 +723,8 @@ async function checkStatus() {
   }
 }
 
-const savedId = localStorage.getItem("standa_customer_id");
-if (savedId) showCustomer(savedId);
+document.getElementById("authScreen").style.display = "block";
+document.getElementById("appScreen").style.display = "none";
 </script>
 
 </body>

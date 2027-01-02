@@ -4,3 +4,4 @@ requests
 gunicorn
 python-telegram-bot[job-queue]==22.8
 flask-cors==6.1.0
+psycopg[binary]>=3.2,<4
